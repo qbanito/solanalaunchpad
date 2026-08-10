@@ -122,10 +122,11 @@ web service with a 1GB persistent disk for the SQLite database.
    `node scripts/create-trading-wallet.mjs` if you haven't). It lands at
    `/etc/secrets/trading-wallet.json`, matching `TRADING_WALLET_KEYPAIR_PATH` in
    `render.yaml`. Never commit this file - it is gitignored.
-5. `render.yaml` ships with `TRADING_ENABLED=true` and `TRADING_MODE=live`. The
-   deployed wallet won't do anything until it actually holds SOL, so fund it
-   deliberately, only with capital you're prepared to risk, once you're ready.
-6. Once live, confirm `WEB_ORIGIN` in the service's environment variables matches
+5. `render.yaml` ships with `TRADING_ENABLED=false` and `TRADING_MODE=paper` so the
+   first deployment cannot submit live transactions. Keep the wallet unfunded
+   while validating the service. When you are deliberately ready to enable live
+   execution, change both values in Render and review the risk limits first.
+6. Once deployed, confirm `WEB_ORIGIN` in the service's environment variables matches
    the actual `https://<service-name>.onrender.com` URL Render assigned (it may
    differ from the one baked into `render.yaml` if that name was taken).
 

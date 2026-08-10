@@ -38,9 +38,9 @@ services:
       - key: TRADING_WALLET_KEYPAIR_PATH
         value: /etc/secrets/trading-wallet.json
       - key: TRADING_ENABLED
-        value: "true"
+        value: "false"
       - key: TRADING_MODE
-        value: live
+        value: paper
       - key: EXECUTION_ADMIN_TOKEN
         sync: false
       # Optional: gate the whole dashboard with HTTP Basic Auth. Leave both unset
