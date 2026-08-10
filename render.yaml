@@ -1,0 +1,77 @@
+services:
+  - type: web
+    name: phantom-launch-hunter-v9
+    runtime: node
+    plan: starter
+    region: oregon
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: radar-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 20.20.2
+      # Set to a dedicated RPC provider (Helius/Triton/QuickNode) - the public
+      # endpoint gets rate-limited (429) under real usage. Prompted at Blueprint creation.
+      - key: SOLANA_RPC_HTTP
+        sync: false
+      - key: SOLANA_RPC_WS
+        sync: false
+      - key: RAYDIUM_LAUNCHLAB_PROGRAM_ID
+        value: LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj
+      # Update after first deploy if Render assigns a different subdomain.
+      - key: WEB_ORIGIN
+        value: https://phantom-launch-hunter-v9.onrender.com
+      - key: RADAR_MODE
+        value: observe
+      - key: RADAR_VERSION
+        value: "9"
+      - key: SQLITE_PATH
+        value: /var/data/launch-radar-v9.sqlite
+      - key: LAUNCHLAB_IDL_PATH
+        value: ./config/idl/raydium_launchpad.snapshot.json
+      # Upload the wallet keypair as a Secret File named exactly "trading-wallet.json"
+      # via Render's dashboard (Environment > Secret Files) - it lands at /etc/secrets/.
+      - key: TRADING_WALLET_KEYPAIR_PATH
+        value: /etc/secrets/trading-wallet.json
+      - key: TRADING_ENABLED
+        value: "true"
+      - key: TRADING_MODE
+        value: live
+      - key: EXECUTION_ADMIN_TOKEN
+        sync: false
+      # Optional: gate the whole dashboard with HTTP Basic Auth. Leave both unset
+      # to keep the app open like it is locally.
+      - key: BASIC_AUTH_USER
+        sync: false
+      - key: BASIC_AUTH_PASS
+        sync: false
+      - key: PAPER_STARTING_BALANCE_SOL
+        value: "5"
+      - key: MAX_SOL_PER_TRADE_PCT
+        value: "5"
+      - key: MAX_SOL_PER_TRADE_ABS
+        value: "0.15"
+      - key: MIN_SOL_PER_TRADE_ABS
+        value: "0.02"
+      - key: MIN_WALLET_RESERVE_SOL
+        value: "0.05"
+      - key: MAX_CONCURRENT_POSITIONS
+        value: "3"
+      - key: MAX_DAILY_LOSS_SOL
+        value: "0.3"
+      - key: SLIPPAGE_BPS
+        value: "500"
+      - key: PRIORITY_FEE_MICRO_LAMPORTS
+        value: "200000"
+      - key: TAKE_PROFIT_LADDER
+        value: "50:30,100:30,200:40"
+      - key: STOP_LOSS_PCT
+        value: "25"
+      - key: MAX_HOLD_MINUTES
+        value: "45"
+      - key: MIN_HUNTER_SCORE_TO_BUY
+        value: "80"

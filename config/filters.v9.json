@@ -1,0 +1,35 @@
+{
+  "version": 9,
+  "execution": {
+    "enabled": false
+  },
+  "adaptiveScoring": {
+    "minimumTrainingSamples": 20,
+    "modelRefreshSeconds": 30,
+    "maxHistoricalSamples": 3000,
+    "scoreAdjustmentCaps": {
+      "20to99Samples": 5,
+      "100to499Samples": 8,
+      "500PlusSamples": 12
+    },
+    "featureWeightCap": 8
+  },
+  "strategyLab": {
+    "minimumMatchedSamplesForVerdict": 15,
+    "strong": {
+      "minExpansionHitRatePct": 70,
+      "maxAdverseRatePct": 20,
+      "minExpectancyIndex": 50
+    },
+    "promising": {
+      "minExpansionHitRatePct": 55,
+      "maxAdverseRatePct": 35,
+      "minExpectancyIndex": 25
+    }
+  },
+  "defaultStrategies": [
+    "quality-momentum",
+    "smart-wallet-breakout",
+    "pattern-confirmed"
+  ]
+}
