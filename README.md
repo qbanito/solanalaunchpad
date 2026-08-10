@@ -96,6 +96,39 @@ Vite UI:
 http://localhost:5173
 ```
 
+## Deploy on Render
+
+The repo includes `render.yaml` (a Render Blueprint) that runs the same build/start
+as local production (`npm install && npm run build`, then `npm start`) as a single
+web service with a 1GB persistent disk for the SQLite database.
+
+1. In the Render dashboard: **New +** → **Blueprint** → select this GitHub repo. Render
+   detects `render.yaml` automatically.
+2. Pick a paid plan (`starter` or above) - the free tier sleeps after ~15 min of
+   inactivity, which breaks the always-on Solana listener and the execution engine.
+3. During Blueprint creation, Render prompts for every `sync: false` variable in
+   `render.yaml`. Fill in at least:
+   - `SOLANA_RPC_HTTP` / `SOLANA_RPC_WS` - a dedicated RPC provider (Helius, Triton,
+     QuickNode). The public endpoint gets rate-limited (429) under real traffic.
+   - `EXECUTION_ADMIN_TOKEN` - a random secret; required to call the mutating
+     `/api/execution/*` endpoints and the "Test signal" button.
+   - `BASIC_AUTH_USER` / `BASIC_AUTH_PASS` (optional) - set both to put the whole
+     dashboard behind an HTTP login, since it's otherwise reachable by anyone with
+     the URL. Leave blank to keep it open like local dev. Note this does not cover
+     the `/ws` WebSocket upgrade, only regular HTTP requests.
+4. After the first deploy, go to the service's **Environment** tab → **Secret Files**
+   → add a file named exactly `trading-wallet.json` with the contents of your local
+   `config/wallet/trading-wallet.json` (generate one first with
+   `node scripts/create-trading-wallet.mjs` if you haven't). It lands at
+   `/etc/secrets/trading-wallet.json`, matching `TRADING_WALLET_KEYPAIR_PATH` in
+   `render.yaml`. Never commit this file - it is gitignored.
+5. `render.yaml` ships with `TRADING_ENABLED=true` and `TRADING_MODE=live`. The
+   deployed wallet won't do anything until it actually holds SOL, so fund it
+   deliberately, only with capital you're prepared to risk, once you're ready.
+6. Once live, confirm `WEB_ORIGIN` in the service's environment variables matches
+   the actual `https://<service-name>.onrender.com` URL Render assigned (it may
+   differ from the one baked into `render.yaml` if that name was taken).
+
 API:
 
 ```text
